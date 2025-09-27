@@ -1,0 +1,36 @@
+# Backend ignore patterns
+backend/__pycache__/
+backend/*.pyc
+backend/.pytest_cache/
+backend/.coverage
+backend/data/
+backend/uploads/
+backend/embeddings/
+backend/.env
+backend/venv/
+backend/.venv/
+
+# Frontend ignore patterns  
+frontend/build/
+frontend/.dart_tool/
+frontend/.packages
+frontend/.pub/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.metadata
+
+# General
+.git/
+.gitignore
+*.md
+!README.md
+.DS_Store
+*.log
+node_modules/
+.vscode/
+.idea/
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore

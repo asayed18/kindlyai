@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "0": {
+      "contact_id": "47081e5e-c11a-455f-ab35-c3ac1952af23",
+      "face_id": "face_47081e5e-c11a-455f-ab35-c3ac1952af23_1758969800"
+    },
+    "1": {
+      "contact_id": "0193eac7-49e2-41ac-a39c-5495f36b0475",
+      "face_id": "face_0193eac7-49e2-41ac-a39c-5495f36b0475_1758969886"
+    }
+  },
+  "face_id_to_index": {
+    "face_47081e5e-c11a-455f-ab35-c3ac1952af23_1758969800": 0,
+    "face_0193eac7-49e2-41ac-a39c-5495f36b0475_1758969886": 1
+  },
+  "next_index": 2
+}
