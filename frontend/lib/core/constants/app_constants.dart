@@ -5,7 +5,7 @@ class AppConstants {
   static const String appDescription = 'Memory Assistant - Face Recognition App';
   
   // API Configuration
-  static const String apiBaseUrl = 'http://localhost:8000/api/v1';
+  static const String apiBaseUrl = 'https://c5225c0c6e59.ngrok-free.app/api/v1';
   static const String apiTimeout = '30'; // seconds
   
   // Face Detection Settings

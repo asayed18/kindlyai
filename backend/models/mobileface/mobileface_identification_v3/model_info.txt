@@ -1,0 +1,4 @@
+MobileFace Model: mobileface_identification_v3
+Description: Face identification model (2.10M, 3ms)
+Status: Placeholder - Ready for model files
+Expected files: model.params, model.json

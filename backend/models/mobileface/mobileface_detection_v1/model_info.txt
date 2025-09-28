@@ -1,0 +1,4 @@
+MobileFace Model: mobileface_detection_v1
+Description: Face detection model (30M, 20ms)
+Status: Placeholder - Ready for model files
+Expected files: model.params, model.json

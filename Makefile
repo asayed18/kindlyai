@@ -1,7 +1,7 @@
 # Meminto Memory Assistant - Makefile
 # Simplifies project setup, installation, and running
 
-.PHONY: help install install-backend install-frontend setup run run-backend run-frontend stop clean clean-backend clean-frontend test dev build docker
+.PHONY: help install install-backend install-frontend setup run run-backend run-frontend run-mobile run-iphone stop clean clean-backend clean-frontend test dev build docker setup-mobileface
 
 # Default target
 help:
@@ -19,6 +19,7 @@ help:
 	@echo "  make run-frontend     - Run Flutter frontend (web)"
 	@echo "  make run-mobile       - Run Flutter mobile app"
 	@echo "  make dev              - Run in development mode (backend + frontend web)"
+	@echo "  make run-iphone       - Setup ngrok tunnel and run on iPhone"
 	@echo "  make stop             - Stop all running services (Docker & local processes)"
 	@echo ""
 	@echo "🏗️  Building:"
@@ -44,6 +45,9 @@ help:
 	@echo "  make pipenv-shell     - Enter pipenv shell"
 	@echo "  make pipenv-graph     - Show dependency graph"
 	@echo "  make pipenv-lock      - Generate Pipfile.lock"
+	@echo ""
+	@echo "🤖 AI Models:"
+	@echo "  make setup-mobileface - Setup MobileFace models for optimized face recognition"
 	@echo ""
 	@echo "🔍 Testing:"
 	@echo "  make test             - Run all tests"
@@ -92,6 +96,28 @@ run-mobile:
 	@echo "🚀 Starting Flutter mobile app..."
 	@cd frontend && flutter run
 
+run-iphone:
+	@echo "📱 Setting up iPhone development environment with ngrok..."
+	@echo "🛑 Stopping existing services..."
+	@make stop > /dev/null 2>&1 || true
+	@echo "🚀 Starting backend server..."
+	@make run-backend-bg > /dev/null 2>&1 &
+	@sleep 3
+	@echo "🌐 Starting ngrok tunnel..."
+	@ngrok http 8000 > /dev/null 2>&1 &
+	@sleep 5
+	@echo "🔍 Getting ngrok URL..."
+	@NGROK_URL=$$(curl -s localhost:4040/api/tunnels 2>/dev/null | python3 -c "import sys, json; data = json.load(sys.stdin); print(data['tunnels'][0]['public_url'] if data['tunnels'] else '')" 2>/dev/null || echo ""); \
+	if [ -z "$$NGROK_URL" ]; then \
+		echo "❌ Failed to get ngrok URL. Make sure ngrok is installed."; \
+		exit 1; \
+	fi; \
+	echo "✅ Backend accessible at: $$NGROK_URL"; \
+	echo "🔧 Updating frontend API configuration..."; \
+	sed -i '' "s|static const String apiBaseUrl = '.*';|static const String apiBaseUrl = '$$NGROK_URL/api/v1';|" frontend/lib/core/constants/app_constants.dart; \
+	echo "📱 Starting Flutter app on iPhone..."; \
+	cd frontend && flutter run -d "Ahmed's iPhone" || flutter run
+
 dev: setup
 	@echo "🔧 Starting development environment..."
 	@make run-backend-bg
@@ -108,9 +134,12 @@ stop:
 	@echo "🎯 Stopping Flutter processes..."
 	@pkill -f "flutter run" 2>/dev/null || echo "ℹ️  No Flutter processes to stop"
 	@pkill -f "dart" 2>/dev/null || true
+	@echo "🌐 Stopping ngrok processes..."
+	@pkill -f "ngrok" 2>/dev/null || echo "ℹ️  No ngrok processes to stop"
 	@echo "🔌 Freeing up ports..."
 	@lsof -ti :8000 | xargs kill -9 2>/dev/null || echo "ℹ️  Port 8000 already free"
 	@lsof -ti :3000 | xargs kill -9 2>/dev/null || echo "ℹ️  Port 3000 already free"
+	@lsof -ti :4040 | xargs kill -9 2>/dev/null || echo "ℹ️  Port 4040 already free"
 	@echo "✅ All services stopped!"
 
 # Building targets
@@ -287,3 +316,9 @@ pipenv-lock:
 pipenv-install-dev:
 	@echo "🛠️  Installing development dependencies..."
 	@cd backend && pipenv install --dev
+
+# MobileFace setup
+setup-mobileface:
+	@echo "🤖 Setting up MobileFace models..."
+	@cd backend && pipenv run python setup_mobileface.py
+	@echo "✅ MobileFace setup complete!"
